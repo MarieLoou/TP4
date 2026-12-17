@@ -34,3 +34,41 @@ L'alias est déclaré dans `vite.config.ts` pour que Vite résolve les imports c
 
 * Q0.5 *
 Il ne faut pas ajouter cette clé dans `.env` avec le préfixe `VITE_`, ni directement dans le navigateur : Vite expose toutes les variables `VITE_*` dans le bundle côté client. La clé serait donc visible par n'importe quel utilisateur et pourrait être utilisée à notre insu. Il faut conserver le secret côté serveur, via une variable d'environnement sans préfixe `VITE_`, et faire passer les appels payants par une route backend/proxy sécurisé.
+
+## Etape 1
+
+### Experimentations
+* E1.1 *
+L'ajout de `"poesie"` à `GENRES` oblige `GENRE_LABELS` à fournir une clé supplémentaire à cause de `satisfies Record<Genre, string>`. Le contrôle TypeScript signalera le manque sur `GENRE_LABELS`au niveau du `satisfies`
+
+* E1.2 *  
+`This syntax is not allowed when 'erasableSyntaxOnly' is enabled`
+L'ajout d'un `enum` dans `book.ts` est interdit par l'option `erasableSyntaxOnly: true` du `tsconfig`. TypeScript renvoie une erreur indiquant que les éléments TypeScript non effaçables ne sont pas autorisés avec cette option.
+
+* E1.3 *
+Sans `as const`, `GENRES` devient un tableau mutable de chaînes génériques au lieu d'une liste de littéraux. `Genre` ne représente donc plus uniquement les sept genres attendus mais un `string`, et les contrôles de complétude sur `GENRE_LABELS` deviennent moins précis.
+
+* E1.4 *
+Dans `db-corrompu.json`, le livre n°2 contient `"1857"` sous forme de chaîne au lieu d'un nombre. Zod reçoit donc un type incorrect pour `year`. Le message « Année obligatoire » provient de l'erreur définie sur `z.number("Année obligatoire")`, qui couvre aussi une valeur absente ou d'un autre type.
+
+* E1.5 *
+Avec `toISOString().slice(0, 10)`, la date locale du 1er janvier 2026 à 0 h 30 à Paris peut être convertie en `2025-12-31` après passage en UTC. C'est dû au décalage horaire : l'horloge locale correspond au 31 décembre en UTC.
+
+* E1.6 *
+`BookSchema.parse({})` lance une exception Zod dès qu'une donnée est invalide. `BookSchema.safeParse({})` ne lance pas d'erreur et renvoie un objet contenant `success: false` puis les détails dans `error`. On utilise `parse` quand une entrée doit impérativement être valide et qu'une exception est acceptable -> Exemple : On veut emprunter un livre et la requête doit échouer si le livre est invalide. On utilise `safeParse` pour afficher ou traiter proprement des erreurs de validation -> Exemple : on a un formulaire d'edit et on veut mettre en rouge tous les champs invlaide d'un formulaire.
+
+### Question
+* Q1.1 *
+Le type `Book` est généré automatiquement par Zod avec `z.infer<typeof BookSchema>`. Il reprend donc la forme décrite par le schéma. Le seul endroit où les champs, leurs types et leurs contraintes sont déclarés est le schéma Zod ; les types dérivés évitent la duplication nécessaire dans l'ancien modèle avec un type `Card` plus un prédicat manuel `isCard`.
+
+* Q1.2 *
+`BookInputSchema` décrit les données saisies dans le formulaire, tandis que `BookSchema` décrit les données complètes renvoyées par l'API. Le formulaire ne doit jamais envoyer `id`, `borrowedBy` ni `dueDate` : ces champs sont attribués ou maintenus par l'API.
+
+* Q1.3 *
+Les chaînes ISO sont faciles à stocker en JSON, sont indépendantes des implémentations JavaScript de `Date` et permettent d'obtenir un format lisible et portable. Elles sont aussi validées précisément avec Zod avant conversion ou utilisation si nécessaire.
+
+* Q1.4 *
+Créer les formateurs hors des fonctions évite de recréer les instances `Intl.DateTimeFormat` à chaque appel. `timeZone: "UTC"` garantit que `formatDate("2026-12-09")` ne soit pas décalée d'un jour selon le fuseau du navigateur.
+
+* Q1.5 *
+Avec `Record<string, string>`, il est possible d'oublier un genre sans que TypeScript le détecte. On perd aussi la vérification que les clés correspondent exactement aux genres, ainsi que les garde-fous de complétude offerts par `satisfies Record<Genre, string>`.

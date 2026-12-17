@@ -1,2 +1,8 @@
-export const VITE_API_URL : string = import.meta.env.VITE_API_URL ?? "/api";
-export const VITE_PAGE_SIZ: number = import.meta.env.VITE_PAGE_SIZ ?? 8
+interface ImportMetaEnv {
+  readonly VITE_API_URL: string;
+  readonly VITE_PAGE_SIZE: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}
