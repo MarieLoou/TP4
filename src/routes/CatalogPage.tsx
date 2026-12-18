@@ -1,34 +1,55 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router";
 import { bookQueries } from "@/api/queries";
-import { CatalogFilters } from "@/components/CatalogFilters";
 import { BookGrid } from "@/components/BookGrid";
+import { CatalogFilters } from "@/components/CatalogFilters";
 import { ErrorView } from "@/components/ErrorView";
+import { Pagination } from "@/components/Pagination";
 import { Panel } from "@/components/Panel";
 import { Spinner } from "@/components/Spinner";
-import { visibleBooks, type Filters } from "@/domain/filters";
+import {
+  DEFAULT_PARAMS,
+  parseCatalogSearch,
+  type CatalogSearch,
+} from "@/search";
+
+type SearchChanges = Partial<Record<keyof CatalogSearch, string>>;
+type SearchOptions = { replace?: boolean };
 
 export function CatalogPage() {
-  const [filters, setFilters] = useState<Filters>({
-    q: "",
-    genre: "tous",
-    sort: "title",
-  });
-  const { data, isPending, isError, error, refetch } = useQuery(
-    bookQueries.byGenre(filters.genre),
-  );
-  const books =
-    data !== undefined
-      ? visibleBooks(data, { ...filters, genre: "tous" })
-      : [];
+  const [params, setParams] = useSearchParams();
+  const search = parseCatalogSearch(params);
+
+  function changeSearch(changes: SearchChanges, options: SearchOptions = {}) {
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+
+        for (const [key, value] of Object.entries(changes)) {
+          if (typeof value !== "string") continue;
+          if (value.trim() === "" || value === DEFAULT_PARAMS[key]) {
+            next.delete(key);
+          } else {
+            next.set(key, value);
+          }
+        }
+
+        return next;
+      },
+      options,
+    );
+  }
+
+  const { data, isPending, isError, error, refetch, isPlaceholderData } =
+    useQuery(bookQueries.list(search));
 
   return (
     <Panel title="Catalogue">
       <div className="grid gap-4">
         <CatalogFilters
-          filters={filters}
-          onChange={(changes) =>
-            setFilters((previous) => ({ ...previous, ...changes }))
+          search={search}
+          onChange={(changes, options) =>
+            changeSearch({ ...changes, page: "1" }, options)
           }
         />
         {isPending && <Spinner />}
@@ -43,9 +64,16 @@ export function CatalogPage() {
         {data !== undefined && !isError && (
           <>
             <p>
-              {books.length} {books.length === 1 ? "livre" : "livres"}
+              {data.items} {data.items === 1 ? "livre" : "livres"}
             </p>
-            <BookGrid books={books} />
+            <div className={isPlaceholderData ? "opacity-50" : undefined}>
+              <BookGrid books={data.data} />
+            </div>
+            <Pagination
+              page={search.page}
+              pages={data.pages}
+              onPageChange={(page) => changeSearch({ page: String(page) })}
+            />
           </>
         )}
       </div>

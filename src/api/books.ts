@@ -1,12 +1,24 @@
 import { http } from "@/api/http";
-import { BookSchema, type Genre } from "@/domain/book";
+import { BookSchema } from "@/domain/book";
 import { z } from "zod";
+import type { CatalogSearch } from "@/search";
 
-export function fetchBooksByGenre(genre: Genre | "tous") {
-  const params = new URLSearchParams({ _sort: "title" });
+export const BookPageSchema = z.object({
+  data: z.array(BookSchema),
+  items: z.number(),
+  pages: z.number(),
+});
+
+export function fetchBooks({ q, genre, sort, page }: CatalogSearch) {
+  const params = new URLSearchParams({
+    _page: String(page),
+    _per_page: import.meta.env.VITE_PAGE_SIZE,
+    _sort: sort,
+  });
+  if (q) params.set("title:contains", q);
   if (genre !== "tous") params.set("genre", genre);
 
-  return http(`/books?${params.toString()}`, z.array(BookSchema));
+  return http(`/books?${params.toString()}`, BookPageSchema);
 }
 
 export function fetchBookById(id: string) {

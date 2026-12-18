@@ -237,3 +237,37 @@ Le routeur est créé une seule fois hors des composants pour conserver la même
 
 * Q6.4 *
 `replace` remplace l'entrée `/` par `/catalogue` dans l'historique au lieu d'ajouter une nouvelle entrée. Sans lui, le bouton précédent pourrait revenir sur `/`, qui redirigerait aussitôt vers `/catalogue`.
+
+## Etape 7
+
+### Experimentations
+* E7.1 *
+Oui. Les filtres sont encodés dans l'URL et les liens vers la fiche puis vers le catalogue conservent sa query string. Le retour à la liste retrouve donc le genre, le tri, la recherche et la page sélectionnés, même dans un nouvel onglet. Le bouton "retour" et le retour via le navigateur réinitialise les filtres.
+
+* E7.2 *
+Avec `.catch()`, `genre=poesie`, `page=-3` et `sort=prix` sont remplacés à la lecture par les valeurs par défaut : tous les genres, page 1 et tri par titre. Sans le `.catch()` de `genre`, Zod lève une erreur pendant le rendu et le composant `RouteError` l'affiche via `ErrorView`.
+
+* E7.3 *
+Avec `replace: true`, chaque frappe remplace l'entrée courante de l'historique ; précédent ne remonte pas caractère par caractère dans la recherche. Avec `replace: false`, chaque frappe ajoute une entrée et précédent parcourt les valeurs successives de « fond ». `replace: true` est plus pratique pour une saisie continue.
+
+* E7.4 *
+Avec `placeholderData: keepPreviousData`, l'ancienne page reste visible en transparence pendant le chargement de la suivante. Sans cette option, la nouvelle clé de requête n'a pas encore de données : la grille disparaît et l'indicateur de chargement s'affiche.
+
+* E7.5 *
+Sans `filters` dans la clé, toutes les recherches, tous les genres, tris et pages partagent la même entrée. Changer les paramètres de l'URL ne déclenche pas la bonne requête et l'écran peut montrer les résultats de la sélection précédente. C'est plus grave qu'à l'étape 5, car plusieurs dimensions de recherche et de pagination sont confondues dans une seule entrée.
+
+* E7.6 *
+« fondation » contient neuf caractères : sans délai anti-rebond, une requête peut partir pour chacun des neuf préfixes saisis. Chaque réponse intermédiaire peut être utile pour une recherche progressive, mais seule la dernière correspond à la recherche complète demandée.
+
+### Question
+* Q7.1 *
+L'URL peut être saisie, modifiée, partagée ou venir d'un ancien lien ; elle n'est donc pas fiable, même si l'application l'a créée à l'origine. Zod garantit des valeurs valides et des valeurs par défaut prévisibles.
+
+* Q7.2 *
+Un filtre peut réduire le nombre de pages ou modifier leur contenu. Revenir à la page 1 évite de rester sur une page qui n'existe plus pour le nouveau résultat et d'afficher une liste vide à tort.
+
+* Q7.3 *
+Le filtrage côté client donne des résultats immédiats sur un petit catalogue déjà chargé. Le filtrage côté serveur réduit les données transférées et le travail du navigateur, ce qui convient à un catalogue volumineux. Il n'y a pas de seuil universel : cela dépend du poids des livres, du réseau et des appareils ; la pagination devient utile dès que charger ou afficher tout le catalogue devient coûteux.
+
+* Q7.4 *
+Avec `useSuspenseQuery`, chaque nouvelle valeur de recherche crée une nouvelle requête qui peut suspendre le catalogue et afficher le fallback de chargement à chaque frappe. L'interface clignoterait pendant la saisie au lieu de conserver la page précédente.

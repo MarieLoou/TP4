@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import { bookQueries } from "@/api/queries";
 import { HttpError } from "@/api/http";
 import { Availability } from "@/components/Availability";
@@ -8,6 +8,8 @@ import { GenreBadge } from "@/components/GenreBadge";
 
 export function BookPage() {
   const { bookId } = useParams();
+  const location = useLocation();
+  const cataloguePath = `/catalogue${location.search}`;
   const query = useQuery({
     ...bookQueries.detail(bookId ?? ""),
     enabled: bookId !== undefined,
@@ -26,14 +28,14 @@ export function BookPage() {
       return (
         <div className="grid gap-4">
           <p>Ce livre n'existe pas.</p>
-          <Link to="/catalogue">← Retour au catalogue</Link>
+          <Link to={cataloguePath}>← Retour au catalogue</Link>
         </div>
       );
     }
 
     return (
       <div className="grid gap-4">
-        <Link to="/catalogue">← Retour au catalogue</Link>
+        <Link to={cataloguePath}>← Retour au catalogue</Link>
         <ErrorView
           error={query.error}
           onRetry={() => {
@@ -46,7 +48,7 @@ export function BookPage() {
 
   return (
     <article className="grid gap-4">
-      <Link to="/catalogue">← Retour au catalogue</Link>
+      <Link to={cataloguePath}>← Retour au catalogue</Link>
       <h1>{query.data.title}</h1>
       <GenreBadge genre={query.data.genre} />
       <p>{query.data.author}</p>
