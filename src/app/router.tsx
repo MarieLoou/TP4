@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import {
   createBrowserRouter,
   data,
@@ -6,11 +7,14 @@ import {
 } from "react-router";
 import type { QueryClient } from "@tanstack/react-query";
 import { LoginPage, RequireAuth } from "@/features/auth";
-import { bookLoader } from "@/features/books";
+import { bookLoader, loadAdminPage } from "@/features/books";
 import { LoansPage } from "@/features/loans";
 import { BookPage, CatalogPage } from "@/features/pagination";
+import { Spinner } from "@/shared/ui/Spinner";
 import { RootLayout } from "./RootLayout";
 import { RouteError } from "./RouteError";
+
+const AdminPage = lazy(loadAdminPage);
 
 export function createRoutes(queryClient: QueryClient): RouteObject[] {
   return [
@@ -28,6 +32,20 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
               path: "emprunts",
               element: <RequireAuth role="member" />,
               children: [{ index: true, element: <LoansPage /> }],
+            },
+            {
+              path: "admin",
+              element: <RequireAuth role="admin" />,
+              children: [
+                {
+                  index: true,
+                  element: (
+                    <Suspense fallback={<Spinner />}>
+                      <AdminPage />
+                    </Suspense>
+                  ),
+                },
+              ],
             },
             {
               path: "catalogue/:bookId",

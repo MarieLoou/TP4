@@ -37,6 +37,16 @@ export function RootLayout() {
               Mes emprunts <LoanCount userId={user.id} />
             </NavLink>
           )}
+          {user?.role === "admin" && (
+            <NavLink
+              to="/admin"
+              className={({ isActive }) =>
+                isActive ? "font-semibold text-blue-700" : "text-muted-foreground"
+              }
+            >
+              Administration
+            </NavLink>
+          )}
           <UserMenu />
           <ThemeToggle />
         </nav>

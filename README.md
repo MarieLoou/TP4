@@ -395,3 +395,34 @@ Un emprunt peut être refusé par le serveur si un autre lecteur vient de prendr
 
 * Q11.5 *
 Le code métier stable (`already_borrowed`, `loan_limit`) permet au client de choisir un message français adapté sans dépendre d'un texte d'erreur serveur. L'API garde la décision métier, tandis que le client contrôle la présentation et la localisation.
+
+## Etape 12
+
+### Experimentations
+* E12.1 *
+Sans `valueAsNumber`, React Hook Form transmet l'année comme une chaîne. `z.number()` la rejette et affiche « Année obligatoire » : c'est la même cause qu'en E1.4, où l'année du JSON était `"1857"` au lieu du nombre `1857`.
+
+* E12.2 *
+Un ISBN existant est valide côté client, puis le serveur le refuse avec 409 `isbn_taken` et le formulaire affiche « Cet ISBN est déjà au catalogue ». Un ISBN dont la clé de contrôle est fausse est refusé immédiatement par Zod avec « Clé de contrôle invalide » ; aucune requête n'est envoyée.
+
+* E12.3 *
+Non. `mutate()` lance la mutation sans renvoyer sa promesse ; le gestionnaire se termine aussitôt et `isSubmitting` repasse à faux pendant que la requête continue. Le formulaire peut alors envoyer plusieurs créations.
+
+* E12.4 *
+Dans le formulaire, les champs enregistrés sont non contrôlés : la frappe modifie le DOM et React Hook Form lit leur valeur sans refaire `BookForm` ni ses champs à chaque caractère. Dans la recherche, chaque frappe met à jour l'URL : `CatalogPage`, `CatalogFilters`, `BookGrid` et ses cartes sont rendus de nouveau, et une requête de recherche est déclenchée.
+
+* E12.5 *
+L'ouverture admin télécharge un chunk JavaScript séparé contenant `AdminPage`. Il n'est demandé qu'au premier rendu de la route : Léa est redirigée par `RequireAuth` avant que le composant lazy soit rendu, donc elle ne télécharge pas ce chunk.
+
+* E12.6 *
+Cliquer sur « Titre » donne le focus au champ associé par le `htmlFor` du label. Après une erreur, le champ porte `aria-invalid="true"` et `aria-describedby` pointe vers l'élément du message d'erreur ; ces attributs annoncent l'état invalide et son explication aux technologies d'assistance.
+
+### Question
+* Q12.1 *
+Un seul fichier : `features/books/api/schemas.ts`. `BookInputSchema` porte la règle d'année, et le type `BookInput` ainsi que `BookSchema` en héritent ; le formulaire et les validations de réponse utilisent ces schémas.
+
+* Q12.2 *
+Le serveur doit valider à nouveau car un client peut être modifié, contourner sa validation ou envoyer une requête directe. L'unicité ne peut être garantie que par le serveur, qui voit la base partagée et peut arbitrer deux créations concurrentes.
+
+* Q12.3 *
+Les Actions React 19 conviennent à la connexion, un formulaire simple transmis en `FormData` avec un état d'action et un statut pending. React Hook Form est adapté au formulaire d'administration : il gère plusieurs champs, leur état et les erreurs par champ, et s'intègre à Zod avec `zodResolver`.

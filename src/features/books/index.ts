@@ -4,3 +4,4 @@ export { useBorrowBook, useReturnBook } from "./api/mutations";
 export { Availability } from "./components/Availability";
 export { GenreBadge } from "./components/GenreBadge";
 export type { Book } from "./api/schemas";
+export const loadAdminPage = () => import("./routes/AdminPage");

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { Book } from "./schemas";
+import type { Book, BookInput } from "./schemas";
 import { bookQueries } from "./queries";
-import { borrowBook, returnBook } from "./books";
+import { borrowBook, createBook, returnBook } from "./books";
 
 type BorrowInput = {
   id: string;
@@ -13,6 +13,16 @@ export function useBorrowBook() {
 
   return useMutation({
     mutationFn: ({ id, userId }: BorrowInput) => borrowBook(id, userId),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: bookQueries.all() }),
+  });
+}
+
+export function useCreateBook() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: BookInput) => createBook(input),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: bookQueries.all() }),
   });

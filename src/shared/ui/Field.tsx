@@ -1,11 +1,12 @@
-import { useId, type InputHTMLAttributes } from "react";
+import { useId, type InputHTMLAttributes, type Ref } from "react";
 
 type FieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
   label: string;
   error?: string | null;
+  ref?: Ref<HTMLInputElement>;
 };
 
-export function Field({ label, error, ...inputProps }: FieldProps) {
+export function Field({ label, error, ref, ...inputProps }: FieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
 
@@ -14,6 +15,7 @@ export function Field({ label, error, ...inputProps }: FieldProps) {
       <label htmlFor={id}>{label}</label>
       <input
         {...inputProps}
+        ref={ref}
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
