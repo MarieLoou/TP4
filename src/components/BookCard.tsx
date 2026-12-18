@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Book } from "@/domain/book";
 import { Availability } from "@/components/Availability";
 import { GenreBadge } from "@/components/GenreBadge";
+import { Link } from "react-router";
 
 type BookCardProps = {
   book: Book;
@@ -17,6 +18,7 @@ export function BookCard({ book }: BookCardProps) {
       <GenreBadge genre={book.genre} />
       <p>{book.author}</p>
       <Availability book={book} />
+      <Link to={`/catalogue/${book.id}`}>Voir la fiche</Link>
       <button
         type="button"
         aria-expanded={showDetails}

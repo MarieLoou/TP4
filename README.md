@@ -205,3 +205,35 @@ TanStack Query prend en charge le cache, l'état loading/error/success, les nouv
 
 * Q5.4 *
 La factory centralise les clés et fonctions de requête pour éviter les divergences entre composants, garantit qu'ils partagent la même entrée de cache et profite de l'inférence de types fournie par `queryOptions`.
+
+## Etape 6
+
+### Experimentations
+* E6.1 *
+Avec un `<a href>`, le navigateur charge à nouveau tout le document au lieu d'effectuer une navigation côté client. Le cache en mémoire de TanStack Query est perdu et les entrées ne sont plus présentes dans les devtools après le rechargement ; les requêtes nécessaires repartent ensuite. `Link` évite ce rechargement.
+
+* E6.2 *
+Sans `<Outlet />`, le layout affiche toujours l'en-tête mais n'affiche aucun contenu de route, donc `/catalogue` semble vide sous l'en-tête.
+
+* E6.3 *
+`bookId` est de type `string | undefined`. Le routeur ne peut pas garantir statiquement la présence du paramètre : il provient de l'URL à l'exécution, qui peut ne pas correspondre à la route attendue.
+
+* E6.4 *
+Quand je teste le bouton "retour au catalogue" me renvoit à la page cataloge en gardant le filtre sf.
+Le bouton retour du navigateur me fait quitter la page.
+
+* E6.5 *
+En rouvrant la fiche, « Chargement du livre… » ne réapparaît généralement pas : TanStack Query réutilise les données déjà en cache pour la clé de ce livre. La requête peut quand même repartir en arrière-plan, car le cache est immédiatement considéré stale par défaut.
+
+### Question
+* Q6.1 *
+Pour `/catalogue/12`, le routeur associe le parent `path: "/"` puis l'enfant `path: "catalogue/:bookId"`. `RootLayout` affiche l'en-tête et l'`Outlet`; l'enfant `BookPage` lit l'identifiant 12 et affiche la fiche.
+
+* Q6.2 *
+Le routeur est créé une seule fois hors des composants pour conserver la même instance, son historique et sa configuration entre les rendus. Le recréer à chaque rendu pourrait réinitialiser ou perturber la navigation.
+
+* Q6.3 *
+`Link` navigue vers une route interne sans recharger le document. `NavLink` fait la même chose et fournit en plus l'état actif pour son style. `useNavigate` déclenche une navigation depuis le code, par exemple après la réussite d'une action, plutôt que de rendre un lien cliquable.
+
+* Q6.4 *
+`replace` remplace l'entrée `/` par `/catalogue` dans l'historique au lieu d'ajouter une nouvelle entrée. Sans lui, le bouton précédent pourrait revenir sur `/`, qui redirigerait aussitôt vers `/catalogue`.

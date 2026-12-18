@@ -8,3 +8,7 @@ export function fetchBooksByGenre(genre: Genre | "tous") {
 
   return http(`/books?${params.toString()}`, z.array(BookSchema));
 }
+
+export function fetchBookById(id: string) {
+  return http(`/books/${encodeURIComponent(id)}`, BookSchema);
+}
