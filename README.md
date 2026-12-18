@@ -171,3 +171,37 @@ Oui, revenir à un genre déjà affiché relance une requête et le chargement r
 
 * Q4.4 *
 Le statut HTTP distingue les catégories d'échec et le code métier identifie précisément la cause. L'écran de connexion peut traiter un `401 invalid_credentials`, et les écrans d'ajout ou d'emprunt peuvent afficher les conflits `isbn_taken`, `already_borrowed` ou `loan_limit`.
+
+## Etape 5
+
+### Experimentations
+* E5.1 *
+Sans `genre` dans la clé, toutes les sélections partagent la même entrée du cache : les livres affichés restent ceux de la première requête, car modifier la fonction `queryFn` ne suffit pas à déclencher une nouvelle requête. Les devtools n'affichent qu'une entrée `books`.
+
+* E5.2 *
+Par défaut, TanStack Query réessaie trois fois après la requête initiale : quatre requêtes partent au total. Le délai exponentiel entre les essais est d'environ 1, 2 puis 4 secondes. L'option `retry` règle le nombre de tentatives ; `retryDelay` règle leur délai.
+
+* E5.3 *
+Au retour sur « sf », les données en cache s'affichent tout de suite et « Chargement… » ne revient pas. Comme `staleTime` vaut zéro par défaut, elles sont considérées périmées et une nouvelle requête part en arrière-plan. Les devtools indiquent des données stale et une requête fetching.
+
+* E5.4 *
+Au retour sur l'onglet, TanStack Query peut relancer les requêtes périmées. Avec `staleTime: 10_000`, les données restent fraîches pendant dix secondes : si on revient avant, aucune requête de focus ne part ; après ce délai, elles peuvent être rechargées.
+
+* E5.5 *
+Au chargement, une seule requête `books` part : le catalogue et `BookTotal` demandent tous deux la même clé `["books", "list", "tous"]`. TanStack Query partage l'entrée et déduplique la requête en cours.
+
+* E5.6 *
+Le problème de réponses arrivant dans le désordre ne revient pas à l'écran : chaque genre a sa propre clé et sa propre entrée cache. Une réponse lente met à jour le cache de son genre, sans remplacer les résultats du genre actuellement sélectionné.
+
+### Question
+* Q5.1 *
+TanStack Query prend en charge le cache, l'état loading/error/success, les nouvelles tentatives et l'association des réponses à leur clé de requête. Le drapeau `ignore`, l'union d'état manuelle et le compteur `attempt` du hook ne sont donc plus nécessaires.
+
+* Q5.2 *
+`isPending` signifie qu'il n'y a pas encore de données pour cette requête. `isFetching` signifie qu'une requête est en cours, y compris un rafraîchissement en arrière-plan. En revenant sur « sf » dans E5.3, `isPending` est faux et `isFetching` est vrai.
+
+* Q5.3 *
+`staleTime` indique combien de temps les données sont considérées fraîches ; `gcTime` indique combien de temps une entrée inactive reste en cache avant d'être supprimée. Un long `staleTime` serait risqué pour une donnée qui change souvent et doit rester à jour, comme la disponibilité des livres empruntables.
+
+* Q5.4 *
+La factory centralise les clés et fonctions de requête pour éviter les divergences entre composants, garantit qu'ils partagent la même entrée de cache et profite de l'inférence de types fournie par `queryOptions`.

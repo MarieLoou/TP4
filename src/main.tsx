@@ -1,7 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import './index.css'
 import App from './App.tsx'
+import { queryClient } from './query-client.ts'
 
 
 function getRoot()
@@ -16,7 +19,10 @@ function getRoot()
 }
 
 createRoot(getRoot()).render(
-   <StrictMode>
-    <App />
-   </StrictMode>,
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <App />
+      <ReactQueryDevtools buttonPosition="bottom-left" />
+    </QueryClientProvider>
+  </StrictMode>,
 )

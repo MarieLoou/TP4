@@ -5,12 +5,14 @@ const errorBodySchema = z.object({
 });
 
 export class HttpError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string | undefined,
-  ) {
+  readonly status: number;
+  readonly code: string | undefined;
+
+  constructor(status: number, code: string | undefined) {
     super(code ?? `Erreur HTTP ${status}`);
     this.name = "HttpError";
+    this.status = status;
+    this.code = code;
   }
 }
 

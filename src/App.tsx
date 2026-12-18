@@ -1,11 +1,12 @@
 
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Panel } from "@/components/Panel";
 import { BookGrid } from "@/components/BookGrid";
 import { CatalogFilters } from "@/components/CatalogFilters";
 import { ErrorView } from "@/components/ErrorView";
 import { Spinner } from "@/components/Spinner";
-import { useBooks } from "@/hooks/useBooks";
+import { bookQueries } from "@/api/queries";
 import { visibleBooks, type Filters } from "@/domain/filters";
 
 function App() {
@@ -14,10 +15,12 @@ function App() {
     genre: "tous",
     sort: "title",
   });
-  const { state, retry } = useBooks(filters.genre);
+  const { data, isPending, isError, error, refetch } = useQuery(
+    bookQueries.byGenre(filters.genre),
+  );
   const books =
-    state.status === "success"
-      ? visibleBooks(state.books, { ...filters, genre: "tous" })
+    data !== undefined
+      ? visibleBooks(data, { ...filters, genre: "tous" })
       : [];
 
   return (
@@ -30,11 +33,16 @@ function App() {
               setFilters((previous) => ({ ...previous, ...changes }))
             }
           />
-          {state.status === "loading" && <Spinner />}
-          {state.status === "error" && (
-            <ErrorView error={state.error} onRetry={retry} />
+          {isPending && <Spinner />}
+          {isError && (
+            <ErrorView
+              error={error}
+              onRetry={() => {
+                void refetch();
+              }}
+            />
           )}
-          {state.status === "success" && (
+          {data !== undefined && !isError && (
             <>
               <p>
                 {books.length} {books.length === 1 ? "livre" : "livres"}
