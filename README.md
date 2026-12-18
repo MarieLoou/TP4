@@ -321,3 +321,40 @@ Le loader place le livre dans le cache partagé. `BookPage` lit ensuite la même
 
 * Q9.4 *
 Le catalogue garde `useQuery` pour gérer explicitement les états de chargement et d'erreur, et conserver la page précédente pendant les changements de filtres grâce à `placeholderData`. La fiche est une navigation dédiée : le loader prépare les données avant son rendu, ce qui convient à `useSuspenseQuery` et évite un écran de chargement dans la fiche.
+
+## Etape 10
+
+### Experimentations
+* E10.1 *
+Zustand avertit que le résultat du sélecteur change à chaque lecture : l'objet `{ user }` est recréé même si `user` n'a pas changé, ce qui peut provoquer des rendus en boucle. `useShallow` de `zustand/react/shallow` mémorise le résultat tant que ses propriétés restent égales.
+
+* E10.2 *
+`mediatheque-auth` contient l'état persisté avec l'utilisateur (`id`, `email`, `name`, `role`) sous `state`, ainsi que la version Zustand. Le rôle `admin` passe le schéma, mais `/emprunts` est réservé aux membres : `RequireAuth` redirige donc vers `/catalogue`. Cela reste modifiable côté client ; l'API doit authentifier la session et vérifier le rôle côté serveur sur chaque action protégée.
+
+* E10.3 *
+La valeur `"superadmin"` ne passe pas `UserSchema`, donc la session est ignorée et `user` revient à `null`. C'est le `safeParse` du `merge` dans `store.ts` qui rejette cette donnée.
+
+* E10.4 *
+Sans `defaultValue={state.email}`, après l'échec de l'action le formulaire réinitialise ses champs non contrôlés et l'e-mail saisi disparaît. `defaultValue` le restaure depuis le nouvel état renvoyé par l'action.
+
+* E10.5 *
+Non. `useFormStatus()` appelé dans `LoginPage` ne suit pas le formulaire que ce composant crée : il ne lit que le statut d'un formulaire parent. Le bouton doit être dans `SubmitButton`, un composant enfant du formulaire.
+
+* E10.6 *
+On arrive sur `/catalogue` : l'URL externe ne commence pas par un chemin interne accepté. Ce contrôle évite une redirection ouverte vers un site contrôlé par un tiers, utilisable pour tromper l'utilisateur.
+
+### Question
+* Q10.1 *
+Ce sont des états globaux côté client : la session utilisateur est partagée entre les routes, et le thème entre tous les composants. Zustand permet de les lire depuis n'importe quelle feature sans ajouter un provider Context à l'arbre, avec des sélecteurs et une persistance déjà intégrée.
+
+* Q10.2 *
+Le localStorage est une donnée externe modifiable par l'utilisateur dans les outils du navigateur ou par du JavaScript exécuté sur la même origine. Zod empêche un objet mal formé ou un rôle inconnu de devenir l'état de session, mais ne prouve pas l'identité de l'utilisateur.
+
+* Q10.3 *
+Un cookie `httpOnly` est préférable pour un jeton de session, car le JavaScript ne peut pas le lire et l'exfiltrer aussi facilement en cas de XSS. Il faut aussi configurer `Secure`, `SameSite` et les protections CSRF adaptées. Le localStorage est directement accessible au JavaScript.
+
+* Q10.4 *
+Les Actions React 19 gèrent directement la soumission par `FormData` et le statut pending, sans bibliothèque supplémentaire, ce qui suffit à ce formulaire simple. React Hook Form devient intéressant pour des formulaires plus complexes, avec davantage de validations et de champs.
+
+* Q10.5 *
+Oui : l'effet synchronise React avec une API externe au rendu, la classe `dark` sur `document.documentElement`. Contrairement à E3.4, il ne recalcule pas une donnée dérivée pour la stocker en state ; il applique une préférence à une ressource du navigateur.

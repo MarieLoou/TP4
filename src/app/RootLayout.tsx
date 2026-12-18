@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { Link, NavLink, Outlet, useNavigation } from "react-router";
+import { UserMenu } from "@/features/auth";
+import { ThemeToggle } from "@/features/theme";
 import { Spinner } from "@/shared/ui/Spinner";
 
 export function RootLayout() {
@@ -14,7 +16,7 @@ export function RootLayout() {
         <Link to="/" className="font-semibold">
           Médiathèque
         </Link>
-        <nav>
+        <nav className="flex items-center gap-4">
           <NavLink
             to="/catalogue"
             className={({ isActive }) =>
@@ -23,6 +25,8 @@ export function RootLayout() {
           >
             Catalogue
           </NavLink>
+          <UserMenu />
+          <ThemeToggle />
         </nav>
       </header>
       <main className="mx-auto max-w-7xl p-4">
