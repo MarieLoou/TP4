@@ -1,7 +1,7 @@
 import { useState } from "react";
-import type { Book } from "@/domain/book";
-import { Availability } from "@/components/Availability";
-import { GenreBadge } from "@/components/GenreBadge";
+import type { Book } from "../api/schemas";
+import { Availability } from "./Availability";
+import { GenreBadge } from "./GenreBadge";
 import { Link, useLocation } from "react-router";
 
 type BookCardProps = {

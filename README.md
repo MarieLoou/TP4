@@ -271,3 +271,25 @@ Le filtrage côté client donne des résultats immédiats sur un petit catalogue
 
 * Q7.4 *
 Avec `useSuspenseQuery`, chaque nouvelle valeur de recherche crée une nouvelle requête qui peut suspendre le catalogue et afficher le fallback de chargement à chaque frappe. L'interface clignoterait pendant la saisie au lieu de conserver la page précédente.
+
+## Etape 8
+
+### Experimentations
+* E8.1 *
+Le linter signale l'import interdit dans `shared/` avec le message « shared/ ne dépend d'aucune feature ». Un composant partagé ne doit pas dépendre du domaine des livres.
+
+* E8.2 *
+L'import direct `@/features/books/api/queries` est refusé : une feature ne doit pas accéder aux fichiers internes d'une autre. L'import public `@/features/books` est autorisé pour récupérer `bookQueries`. Le fichier temporaire `features/loans/tmp.ts` est supprimé après l'essai.
+
+* E8.3 *
+L'alias vers `@/features/books/api/queries` n'est pas accepté à l'intérieur de la feature books, alors que le chemin relatif `../api/queries` l'est. Cela distingue les imports internes de l'API publique et limite le couplage aux détails d'implémentation.
+
+### Question
+* Q8.1 *
+Le découpage par feature regroupe l'API, les composants, les routes et les types d'une même fonctionnalité. Pour supprimer une fonctionnalité entière, on peut retirer son dossier au lieu de chercher et supprimer ses morceaux dispersés dans `components/`, `hooks/` et `api/`.
+
+* Q8.2 *
+`shared/` doit rester indépendant des features pour être réutilisable par toutes et éviter les dépendances circulaires. S'il dépendait d'une feature, ce ne serait plus du code réellement partagé et l'ajout ou la suppression de cette feature pourrait casser le socle commun.
+
+* Q8.3 *
+`features/books/index.ts` définit l'API publique de la feature, et les règles de lint imposent aux autres features de passer par cet index. Les fichiers internes, comme `api/books.ts`, ne sont donc pas un contrat externe pour elles et peuvent évoluer sans prévenir leurs consommateurs. L'application suit aussi cette convention en important la feature par son index.

@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { BookSchema } from "../src/domain/book.ts";
+import { BookSchema } from "../src/features/books/api/schemas.ts";
 import { z } from "zod";
 
 const file = process.argv[2] ?? "db.json";

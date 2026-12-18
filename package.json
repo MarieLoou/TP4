@@ -9,7 +9,7 @@
     "db:reset": "node -e \"require('fs').copyFileSync('db.seed.json','db.json')\"",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
-    "lint": "eslint .",
+    "lint": "oxlint",
     "preview": "vite preview"
   },
   "engines": {

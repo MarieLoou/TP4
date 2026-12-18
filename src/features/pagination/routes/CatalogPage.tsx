@@ -1,17 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
-import { bookQueries } from "@/api/queries";
-import { BookGrid } from "@/components/BookGrid";
-import { CatalogFilters } from "@/components/CatalogFilters";
-import { ErrorView } from "@/components/ErrorView";
-import { Pagination } from "@/components/Pagination";
-import { Panel } from "@/components/Panel";
-import { Spinner } from "@/components/Spinner";
+import { bookQueries } from "../../books/api/queries";
+import { BookGrid } from "../../books/components/BookGrid";
+import { CatalogFilters } from "../../books/components/CatalogFilters";
+import { Pagination } from "../../books/components/Pagination";
+import { ErrorView } from "@/shared/ui/ErrorView";
+import { Panel } from "@/shared/ui/Panel";
+import { Spinner } from "@/shared/ui/Spinner";
 import {
   DEFAULT_PARAMS,
   parseCatalogSearch,
   type CatalogSearch,
-} from "@/search";
+} from "../search";
 
 type SearchChanges = Partial<Record<keyof CatalogSearch, string>>;
 type SearchOptions = { replace?: boolean };

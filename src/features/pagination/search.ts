@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { GENRES } from "@/domain/book";
-import { SORTS } from "@/domain/filters";
+import { GENRES } from "../books/api/schemas";
+
+export const SORTS = ["title", "-year"] as const;
 
 export const CatalogSearchSchema = z.object({
   q: z.string().trim().catch(""),

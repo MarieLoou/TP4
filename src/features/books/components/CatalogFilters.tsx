@@ -1,6 +1,5 @@
-import { GENRES, GENRE_LABELS } from "@/domain/book";
-import { SORTS } from "@/domain/filters";
-import type { CatalogSearch } from "@/search";
+import { GENRES, GENRE_LABELS } from "../api/schemas";
+import { SORTS, type CatalogSearch } from "../../pagination/search";
 
 type CatalogFiltersProps = {
   search: CatalogSearch;

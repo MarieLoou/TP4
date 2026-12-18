@@ -1,5 +1,5 @@
-import type { Book } from "@/domain/book";
-import { BookCard } from "@/components/BookCard";
+import type { Book } from "../api/schemas";
+import { BookCard } from "./BookCard";
 
 type BookGridProps = {
   books: readonly Book[];

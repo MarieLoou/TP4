@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useParams } from "react-router";
-import { bookQueries } from "@/api/queries";
-import { HttpError } from "@/api/http";
-import { Availability } from "@/components/Availability";
-import { ErrorView } from "@/components/ErrorView";
-import { GenreBadge } from "@/components/GenreBadge";
+import { bookQueries } from "../../books/api/queries";
+import { HttpError } from "@/shared/api/http";
+import { Availability } from "../../books/components/Availability";
+import { ErrorView } from "@/shared/ui/ErrorView";
+import { GenreBadge } from "../../books/components/GenreBadge";
 
 export function BookPage() {
   const { bookId } = useParams();

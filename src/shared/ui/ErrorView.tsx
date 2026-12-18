@@ -1,4 +1,4 @@
-import { HttpError } from "@/api/http";
+import { HttpError } from "@/shared/api/http";
 
 type ErrorViewProps = {
   error: unknown;

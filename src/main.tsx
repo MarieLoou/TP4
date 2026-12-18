@@ -1,12 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClientProvider } from '@tanstack/react-query'
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { RouterProvider } from 'react-router/dom'
 import './index.css'
-import { queryClient } from './query-client.ts'
-import { router } from './router.tsx'
+import { App } from './app/App.tsx'
+import { createQueryClient } from './app/query-client.ts'
+import { createAppRouter } from './app/router.tsx'
 
+const queryClient = createQueryClient()
+const router = createAppRouter(queryClient)
 
 function getRoot()
 {
@@ -21,9 +21,6 @@ function getRoot()
 
 createRoot(getRoot()).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-      <ReactQueryDevtools buttonPosition="bottom-left" />
-    </QueryClientProvider>
+    <App queryClient={queryClient} router={router} />
   </StrictMode>,
 )
