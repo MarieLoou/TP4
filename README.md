@@ -358,3 +358,40 @@ Les Actions React 19 gèrent directement la soumission par `FormData` et le stat
 
 * Q10.5 *
 Oui : l'effet synchronise React avec une API externe au rendu, la classe `dark` sur `document.documentElement`. Contrairement à E3.4, il ne recalcule pas une donnée dérivée pour la stocker en state ; il applique une préférence à une ressource du navigateur.
+
+## Etape 11
+
+### Experimentations
+* E11.1 *
+Sans `onSuccess`, le serveur a bien enregistré l'emprunt, mais la fiche, le compteur et la liste gardent leurs anciennes données en cache. Elles deviennent stale après le `staleTime` de 10 secondes, mais ne se rechargent pas toutes seules : il faut une nouvelle requête, un retour sur la page ou une invalidation.
+
+* E11.2 *
+La requête d'emprunt reçoit un 409 `already_borrowed`, donc le message « Quelqu'un vient d'emprunter ce livre. » s'affiche. Comme `onSuccess` ne s'exécute pas, la fiche garde son ancienne disponibilité. Avec `onSettled`, le cache est invalidé même après l'échec ; la fiche recharge le livre et affiche qu'il est emprunté. Il faut ensuite remettre la base à zéro, API arrêtée.
+
+* E11.3 *
+Avec le délai, le livre disparaît de « Mes emprunts » immédiatement grâce à la mise à jour optimiste, avant la réponse du serveur. Si l'API est arrêtée, l'erreur déclenche le retour à la liste précédente et le message d'échec apparaît.
+
+* E11.4 *
+Sans `onError`, le livre reste retiré du cache après l'échec. `onSettled` invalide bien les données, mais l'API arrêtée ne peut pas renvoyer la vraie liste ; l'invalidation ne restaure donc pas la photo prise avant la mutation.
+
+* E11.5 *
+`splice` modifie directement le tableau qui sert aussi de photo précédente. Au rollback, cette photo est déjà modifiée et le livre ne revient pas. Le principe en jeu est l'immutabilité : produire un nouveau tableau au lieu de muter l'ancien.
+
+* E11.6 *
+Deux PATCH peuvent partir : le premier réussit, le second reçoit normalement 409 `already_borrowed`. L'emprunt est bien effectué, mais le message « Quelqu'un vient d'emprunter ce livre. » peut s'afficher pour la seconde tentative. `disabled` évite ce double envoi.
+
+### Question
+* Q11.1 *
+Le compteur est dérivé des données du serveur, pas une préférence ou un état d'interface local. La query key `borrowedBy(userId)` permet de le partager et de le rafraîchir avec le cache TanStack Query après un emprunt ou un retour.
+
+* Q11.2 *
+`["books"]` est un préfixe commun : il cible les listes paginées, les fiches et les listes d'emprunts. Les queries actives sont rechargées tout de suite ; les queries inactives sont marquées stale et seront rechargées quand elles seront utilisées à nouveau.
+
+* Q11.3 *
+Un emprunt peut être refusé par le serveur si un autre lecteur vient de prendre le livre ou si la limite est atteinte ; l'interface attend donc sa confirmation. Un retour est optimiste pour que le livre disparaisse immédiatement, avec rollback si le serveur refuse l'opération.
+
+* Q11.4 *
+`cancelQueries` arrête une lecture déjà en cours avant de modifier le cache. Sans cette annulation, sa réponse, basée sur l'ancienne liste, pourrait arriver après la suppression optimiste et réafficher le livre avant que le retour soit confirmé.
+
+* Q11.5 *
+Le code métier stable (`already_borrowed`, `loan_limit`) permet au client de choisir un message français adapté sans dépendre d'un texte d'erreur serveur. L'API garde la décision métier, tandis que le client contrôle la présentation et la localisation.
