@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import { Link, NavLink, Outlet, useNavigation } from "react-router";
-import { UserMenu } from "@/features/auth";
+import { useAuthStore, UserMenu } from "@/features/auth";
+import { LoanCount } from "@/features/loans";
 import { ThemeToggle } from "@/features/theme";
 import { Spinner } from "@/shared/ui/Spinner";
 
 export function RootLayout() {
   const navigation = useNavigation();
+  const user = useAuthStore((state) => state.user);
 
   return (
     <>
@@ -25,6 +27,16 @@ export function RootLayout() {
           >
             Catalogue
           </NavLink>
+          {user && (
+            <NavLink
+              to="/emprunts"
+              className={({ isActive }) =>
+                isActive ? "font-semibold text-blue-700" : "text-muted-foreground"
+              }
+            >
+              Mes emprunts <LoanCount userId={user.id} />
+            </NavLink>
+          )}
           <UserMenu />
           <ThemeToggle />
         </nav>

@@ -1,6 +1,7 @@
 import { http } from "@/shared/api/http";
-import { BookSchema } from "./schemas";
 import { z } from "zod";
+import { addDays, toIsoDate } from "@/shared/lib/format";
+import { BookSchema } from "./schemas";
 import type { CatalogSearch } from "../../pagination/search";
 
 export const BookPageSchema = z.object({
@@ -23,4 +24,29 @@ export function fetchBooks({ q, genre, sort, page }: CatalogSearch) {
 
 export function fetchBookById(id: string) {
   return http(`/books/${encodeURIComponent(id)}`, BookSchema);
+}
+
+export function borrowBook(id: string, userId: string) {
+  return http(`/books/${encodeURIComponent(id)}`, BookSchema, {
+    method: "PATCH",
+    body: JSON.stringify({
+      borrowedBy: userId,
+      dueDate: toIsoDate(addDays(new Date(), 21)),
+    }),
+  });
+}
+
+export function returnBook(id: string) {
+  return http(`/books/${encodeURIComponent(id)}`, BookSchema, {
+    method: "PATCH",
+    body: JSON.stringify({ borrowedBy: null, dueDate: null }),
+  });
+}
+
+export function fetchBorrowedBy(userId: string) {
+  const params = new URLSearchParams({
+    borrowedBy: userId,
+    _sort: "dueDate",
+  });
+  return http(`/books?${params.toString()}`, z.array(BookSchema));
 }
