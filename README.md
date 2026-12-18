@@ -293,3 +293,31 @@ Le découpage par feature regroupe l'API, les composants, les routes et les type
 
 * Q8.3 *
 `features/books/index.ts` définit l'API publique de la feature, et les règles de lint imposent aux autres features de passer par cet index. Les fichiers internes, comme `api/books.ts`, ne sont donc pas un contrat externe pour elles et peuvent évoluer sans prévenir leurs consommateurs. L'application suit aussi cette convention en important la feature par son index.
+
+## Etape 9
+
+### Experimentations
+* E9.1 *
+En ouvrant une fiche sans l'avoir préchargée, la requête démarre dès le clic, dans le loader. Le catalogue reste affiché pendant l'attente et la barre fine apparaît en haut. La fiche est rendue une fois les données en cache.
+
+* E9.2 *
+Le survol déclenche le préchargement. En cliquant dans les 10 secondes, le cache est encore frais et aucune deuxième requête ne part. Après 20 secondes, les données sont stale : la fiche s'affiche depuis le cache et une nouvelle requête de rafraîchissement part. C'est `staleTime: 10_000` qui détermine cette différence.
+
+* E9.3 *
+L'erreur « boom » est affichée par `RouteError` sous l'en-tête. Sans l'`errorElement` de la route sans chemin, l'erreur remonte à la frontière par défaut du routeur et le layout, notamment son en-tête, n'est plus affiché autour de l'erreur.
+
+* E9.4 *
+Oui, la fiche finit par s'afficher : le `<Suspense>` du layout affiche son spinner pendant le chargement. On perd le chargement avant le rendu de la route et le traitement du 404 dans le loader qui affiche précisément « Ce livre n'existe pas. ».
+
+### Question
+* Q9.1 *
+Avec `useEffect`, la requête démarre après le premier rendu. Avec `useQuery`, elle démarre au montage du composant. Avec un loader, elle démarre pendant la navigation, avant que la route cible soit rendue.
+
+* Q9.2 *
+Le loader place le livre dans le cache partagé. `BookPage` lit ensuite la même entrée avec `useSuspenseQuery`, sans refaire une requête immédiate. Les autres opérations, comme l'emprunt, pourront invalider cette entrée et mettre à jour les vues qui l'utilisent.
+
+* Q9.3 *
+`data` est un `Book`, pas `Book | undefined` : `useSuspenseQuery` suspend tant que la requête est en cours et transmet l'erreur à la frontière en cas d'échec. Le composant ne continue donc son rendu qu'avec des données.
+
+* Q9.4 *
+Le catalogue garde `useQuery` pour gérer explicitement les états de chargement et d'erreur, et conserver la page précédente pendant les changements de filtres grâce à `placeholderData`. La fiche est une navigation dédiée : le loader prépare les données avant son rendu, ce qui convient à `useSuspenseQuery` et évite un écran de chargement dans la fiche.

@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import type { Book } from "../api/schemas";
+import { bookQueries } from "../api/queries";
 import { Availability } from "./Availability";
 import { GenreBadge } from "./GenreBadge";
 import { Link, useLocation } from "react-router";
@@ -12,6 +14,10 @@ export function BookCard({ book }: BookCardProps) {
   const [showDetails, setShowDetails] = useState(false);
   const detailsId = `book-details-${book.id}`;
   const location = useLocation();
+  const queryClient = useQueryClient();
+  const prefetchBook = () => {
+    void queryClient.prefetchQuery(bookQueries.detail(book.id));
+  };
 
   return (
     <article className="grid gap-2 rounded-xl border p-4">
@@ -19,7 +25,13 @@ export function BookCard({ book }: BookCardProps) {
       <GenreBadge genre={book.genre} />
       <p>{book.author}</p>
       <Availability book={book} />
-      <Link to={`/catalogue/${book.id}${location.search}`}>Voir la fiche</Link>
+      <Link
+        to={`/catalogue/${book.id}${location.search}`}
+        onMouseEnter={prefetchBook}
+        onFocus={prefetchBook}
+      >
+        Voir la fiche
+      </Link>
       <button
         type="button"
         aria-expanded={showDetails}
