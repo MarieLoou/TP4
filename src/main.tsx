@@ -16,7 +16,7 @@ function getRoot()
 }
 
 createRoot(getRoot()).render(
-  <StrictMode>
+   <StrictMode>
     <App />
-  </StrictMode>,
+   </StrictMode>,
 )

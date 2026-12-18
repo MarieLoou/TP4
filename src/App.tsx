@@ -1,11 +1,16 @@
 
-function App() {
+import { Panel } from "@/components/Panel";
+import { BookGrid } from "@/components/BookGrid";
+import { SAMPLE_BOOKS } from "@/data/sample";
 
+function App() {
   return (
-    <>
-      <h1>Médiathèque</h1>
-    </>
-  )
+    <main>
+      <Panel title="Catalogue">
+        <BookGrid books={SAMPLE_BOOKS} />
+      </Panel>
+    </main>
+  );
 }
 
 export default App

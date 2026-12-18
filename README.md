@@ -72,3 +72,34 @@ Créer les formateurs hors des fonctions évite de recréer les instances `Intl.
 
 * Q1.5 *
 Avec `Record<string, string>`, il est possible d'oublier un genre sans que TypeScript le détecte. On perd aussi la vérification que les clés correspondent exactement aux genres, ainsi que les garde-fous de complétude offerts par `satisfies Record<Genre, string>`.
+
+## Etape 2
+
+### Experimentations
+* E2.1 *
+Sans `key` sur `BookCard`, React affiche un avertissement dans la console indiquant qu'une liste d'éléments doit avoir une `key`. `npm run lint` peut aussi signaler l'élément comme problématique via la règle des clés React.
+
+* E2.2 *
+Avec `{SAMPLE_BOOKS.length && <BookGrid ... />}`, la page affiche zéro lorsque `SAMPLE_BOOKS` devient un tableau vide, car une expression `&&` retourne directement `0` quand la longueur vaut zéro et React affiche « 0 ». Il faut préférer une condition booléenne avec `SAMPLE_BOOKS.length > 0 && ...`, ou utiliser un rendu via ternaire.
+
+* E2.3 *
+On voit 2 asteriques parce que chaque rendu réutilise ou reçoit à nouveau les mêmes objets du tableau. 2 asterisques supplémentaire apparaissent à chaque rendu. En développement, le Strict Mode peut provoquer un rendu supplémentaire, donc davantage d'étoiles peuvent apparaître qu'en production. Sans le StrictMode, seul 1 asterisque apprait à chaque rendu.
+
+* E2.4 *
+Renommer l'import ou la fonction sans renommer l'usage provoque une erreur TypeScript  `Property 'bookCard' does not exist on type 'JSX.IntrinsicElements'`. Sans la majuscule, le component est perçu comme du html et la balise bookcard n'existe pas.
+
+* E2.5 *
+Avec `children: ReactNode` obligatoire, `<Panel title="Catalogue" />` est invalide en TypeScript : `Property 'children' is missing in type '{ title: string; }' but required in type 'PanelProps'` C'est cohérent avec l'usage prévu du composant, même si React pourrait recevoir un rendu vide pour un composant dont les enfants sont optionnels.
+
+### Question
+* Q2.1 *
+Un composant est la fonction réutilisable `BookCard`. Un élément React est la description produite par une expression JSX comme `<BookCard book={book} />`. Une instance désigne ici une occurrence du composant rendue par React ; pour un composant fonctionnel, ce n'est pas une instance de classe. `BookCard` est défini une fois, mais la liste crée 6 éléments React `BookCard`, donc 6 occurrences rendues. Chacune produit un élément HTML `<article>`.
+
+* Q2.2 *
+`Availability` reçoit seulement `borrowedBy` et `dueDate` grâce à `Pick<Book, "borrowedBy" | "dueDate">`, ce qui réduit les données nécessaires et documente clairement son contrat. On peut donc l'utiliser avec n'importe quel objet contenant ces deux champs, par exemple un résumé emprunté extrait d'un formulaire ou d'une réponse API.
+
+* Q2.3 *
+`key={book.id}` donne à chaque carte une identité stable liée à son livre. L'index peut changer si la liste est filtrée ou réordonnée, ce qui peut réutiliser le mauvais état ou produire des rendus incorrects. L'identifiant est donc plus fiable.
+
+* Q2.4 *
+`sm:grid-cols-2` active deux colonnes dès le breakpoint `sm`. `lg:grid-cols-4` passe à quatre colonnes dès le breakpoint `lg`. En dessous de `sm`, la grille reste sur une colonne ; en réduisant la fenêtre puis en augmentant sa largeur, on observe 1, 2 puis 4 colonnes.
