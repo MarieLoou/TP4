@@ -103,3 +103,37 @@ Un composant est la fonction réutilisable `BookCard`. Un élément React est la
 
 * Q2.4 *
 `sm:grid-cols-2` active deux colonnes dès le breakpoint `sm`. `lg:grid-cols-4` passe à quatre colonnes dès le breakpoint `lg`. En dessous de `sm`, la grille reste sur une colonne ; en réduisant la fenêtre puis en augmentant sa largeur, on observe 1, 2 puis 4 colonnes.
+
+## Etape 3
+
+### Experimentations
+* E3.1 *
+Avec `let showDetails = false`, la variable est recréée à `false` à chaque rendu, et son changement au clic ne déclenche aucun rendu React. Le bouton ne peut donc pas conserver l'état ouvert ni afficher les détails.
+
+* E3.2 *
+Le `console.log(filters.q)` affiche l'ancienne valeur. Une mise à jour du state demande un prochain rendu ; la variable `filters` du gestionnaire correspond à l'état capturé par le rendu courant.
+
+* E3.3 *
+Avec l'index comme clé, React réutilise l'instance liée à la première position. Après le tri « Plus récents », c'est donc le livre maintenant en première position qui apparaît ouvert, même si ce n'est plus le même livre. Une clé `book.id` lie l'état à l'identité du livre.
+
+* E3.4 *
+Stocker la liste filtrée dans un state et la recalculer dans un effet provoque un rendu avec l'ancienne liste, puis un autre après la mise à jour de state. Le lint signale la mise à jour de state directement dans un effet. Il vaut mieux calculer la liste pendant le rendu : la donnée est dérivée des livres et des filtres, et cela évite un state redondant ainsi que des rendus supplémentaires.
+
+* E3.5 *
+L'affichage peut sembler identique au premier rendu, mais appeler `BookCard({ book })` directement contourne le mécanisme de composants React. Les hooks de `BookCard` sont alors exécutés comme s'ils appartenaient à `BookGrid`. Quand la recherche change le nombre de livres, le nombre d'appels à `useState` change aussi et React signale une erreur sur l'ordre ou le nombre de hooks.
+
+* E3.6 *
+Avec le plugin React Compiler, React DevTools peut afficher le badge `Memo` pour les composants optimisés par le compilateur. Sans le plugin, ce badge lié au Compiler disparaît après redémarrage de Vite. Il faut remettre le plugin ensuite.
+
+### Question
+* Q3.1 *
+Le state des filtres vit dans `App`, car `App` doit fournir les valeurs à `CatalogFilters` et utiliser ces mêmes valeurs pour calculer la liste et le compteur. Si le state restait dans `CatalogFilters`, `App` ne pourrait pas filtrer le catalogue sans remonter les changements.
+
+* Q3.2 *
+`showDetails` ne concerne que l'affichage d'une carte. En le gardant dans chaque instance de `BookCard`, chaque bouton contrôle indépendamment les détails de son propre livre, sans faire gérer cet état à `App`.
+
+* Q3.3 *
+La forme fonctionnelle reçoit toujours l'état précédent le plus récent, y compris si plusieurs mises à jour sont regroupées. Avec `setFilters({ ...filters, ...changes })`, `filters` peut provenir d'une ancienne fermeture ; des changements rapprochés peuvent alors écraser une mise à jour précédente.
+
+* Q3.4 *
+`parseGenre` vérifie la chaîne reçue et retombe sur `"tous"` si elle ne correspond à aucun genre. Avec `as Genre`, TypeScript ferait confiance à l'affirmation sans vérifier la valeur à l'exécution : une option inconnue serait considérée comme un genre valide et pourrait faire disparaître les résultats du filtre.
