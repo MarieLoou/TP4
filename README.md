@@ -137,3 +137,37 @@ La forme fonctionnelle reçoit toujours l'état précédent le plus récent, y c
 
 * Q3.4 *
 `parseGenre` vérifie la chaîne reçue et retombe sur `"tous"` si elle ne correspond à aucun genre. Avec `as Genre`, TypeScript ferait confiance à l'affirmation sans vérifier la valeur à l'exécution : une option inconnue serait considérée comme un genre valide et pourrait faire disparaître les résultats du filtre.
+
+## Etape 4
+
+### Experimentations
+* E4.1 *
+En développement, React Strict Mode peut démarrer puis nettoyer puis redémarrer l'effet, donc deux requêtes `books` partent au chargement initial. C'est volontaire : cela aide à repérer les effets qui ne sont pas correctement nettoyés. Le drapeau `ignore` n'empêche pas la première requête réseau ; il empêche seulement sa réponse de modifier l'état après le nettoyage.
+
+* E4.2 *
+TypeScript signale que la fonction `async` renvoie une `Promise`, alors que l'effet doit renvoyer `void` ou une fonction de nettoyage. React doit pouvoir exécuter immédiatement le nettoyage retourné par l'effet ; on lance donc la tâche asynchrone dans l'effet, puis on traite son résultat.
+
+* E4.3 *
+Sans `ignore`, une réponse lente d'une ancienne sélection peut arriver après la sélection courante et remplacer les livres affichés. Le contenu peut alors ne plus correspondre au genre montré par le `<select>`. Avec `ignore`, le nettoyage de l'effet marque l'ancienne requête comme périmée et son résultat est ignoré.
+
+* E4.4 *
+Avec `/bookz`, l'API renvoie une erreur HTTP 404, affichée par l'écran d'erreur avec son statut et son code s'il est fourni. Sans le test `!response.ok`, le corps d'erreur serait traité comme une réponse de livres : la validation du schéma échouerait et afficherait plutôt « Réponse inattendue du serveur », en perdant l'information de statut et de code.
+
+* E4.5 *
+Avec `db-corrompu.json`, la validation de la réponse échoue à cause des données invalides, l'écran affiche « Réponse inattendue du serveur » et la console contient l'erreur Zod détaillée. `check-db.ts` signale les mêmes problèmes directement dans le fichier, avant de démarrer l'interface.
+
+* E4.6 *
+Le linter signale que `genre` manque dans les dépendances de l'effet. L'application ne relance alors pas la requête quand le genre change et conserve les livres chargés pour l'ancienne sélection.
+
+### Question
+* Q4.1 *
+L'union discriminée assure qu'un seul état cohérent est représenté à la fois. Par exemple, elle rend impossible un état où `isLoading` est vrai tout en ayant simultanément une erreur et une liste de livres présentées comme valides.
+
+* Q4.2 *
+Le linter reproche à cette ligne de déclencher immédiatement une nouvelle mise à jour de state dans un effet, ce qui peut provoquer un rendu supplémentaire en cascade. L'état de chargement peut être déduit de l'absence de résultat correspondant au genre et à la tentative actuels, sans cette mise à jour synchrone.
+
+* Q4.3 *
+Oui, revenir à un genre déjà affiché relance une requête et le chargement réapparaît, car le hook ne garde aucun cache. Pour une application en production, il faudrait notamment un cache et une déduplication des requêtes, une stratégie d'invalidation/rafraîchissement, une annulation réseau, ainsi qu'une politique de retry et de pagination.
+
+* Q4.4 *
+Le statut HTTP distingue les catégories d'échec et le code métier identifie précisément la cause. L'écran de connexion peut traiter un `401 invalid_credentials`, et les écrans d'ajout ou d'emprunt peuvent afficher les conflits `isbn_taken`, `already_borrowed` ou `loan_limit`.

@@ -1,0 +1,27 @@
+import { HttpError } from "@/api/http";
+
+type ErrorViewProps = {
+  error: unknown;
+  onRetry: () => void;
+};
+
+function errorMessage(error: unknown): string {
+  if (error instanceof HttpError) {
+    return error.code
+      ? `Erreur ${error.status} : ${error.code}`
+      : `Erreur HTTP ${error.status}`;
+  }
+  if (error instanceof Error) return error.message;
+  return "Une erreur inattendue est survenue.";
+}
+
+export function ErrorView({ error, onRetry }: ErrorViewProps) {
+  return (
+    <div role="alert" className="grid gap-2">
+      <p>{errorMessage(error)}</p>
+      <button type="button" onClick={onRetry}>
+        Réessayer
+      </button>
+    </div>
+  );
+}
