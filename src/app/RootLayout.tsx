@@ -31,6 +31,17 @@ export function RootLayout() {
           >
             Catalogue
           </NavLink>
+          <NavLink
+            to="/nouveautes"
+            className={({ isActive }) =>
+              cn(
+                "transition-colors",
+                isActive ? "font-semibold text-blue-700" : "text-muted-foreground",
+              )
+            }
+          >
+            Nouveautés
+          </NavLink>
           {user && (
             <NavLink
               to="/emprunts"

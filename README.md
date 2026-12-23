@@ -468,7 +468,7 @@ Le test de l'erreur 500 du catalogue peut dépasser son délai : sans `retry: fa
 Le test de filtre par genre qui vérifie aussi `?genre=sf` détecte le bug : l'URL change, mais avec une query key qui ignore les filtres la requête/résultat n'est pas correctement actualisé. Ce test vérifie un comportement observable important, pas seulement la présence de code.
 
 * E14.4 *
-MSW signale qu'une requête n'a aucun handler, avec une erreur du type « intercepted a request without a matching request handler ». `onUnhandledRequest: "error"` transforme les requêtes oubliées en erreurs explicites au lieu de les laisser passer silencieusement.
+MSW signale qu'une requête n'a aucun handler, avec une erreur du type « intercepted a request without a matching request handler ». Dans MSW 3, `onUnhandledFrame: "error"` transforme les requêtes oubliées en erreurs explicites au lieu de les laisser passer silencieusement.
 
 * E14.5 *
 Avec le bug `toISOString`, le test de `toIsoDate` à 0 h 30 échoue en Europe/Paris car la conversion UTC renvoie la veille. En UTC, il passe par hasard. C'est pour cela que le test fixe le fuseau horaire plutôt que de dépendre de la machine.
@@ -493,4 +493,8 @@ Les tests de format et de schémas sont unitaires. Les tests de routes, formulai
 
 * Q15.B1 *
 
-La recherche est conservée dans un state local pendant la frappe. Après 300 ms sans saisie, elle est écrite dans l'URL avec `replace`, ce qui déclenche une seule requête pour la valeur finale au lieu d'une par caractère. Le champ reste réactif et les changements de filtre ou de navigation arrière synchronisent la valeur locale.
+La recherche est conservée dans un state local pendant la frappe. Le hook partagé `useDebounced` attend 300 ms sans saisie avant d'écrire la valeur dans l'URL avec `replace`, ce qui déclenche une seule requête pour la valeur finale au lieu d'une par caractère. Le champ reste réactif et un changement d'URL remonte le champ avec sa valeur synchronisée.
+
+* Q15.B2 *
+
+La page « Nouveautés » utilise `useInfiniteQuery` pour charger les livres triés par année décroissante, huit à la fois. « Charger plus » récupère la page suivante et conserve les livres déjà affichés.

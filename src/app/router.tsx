@@ -7,7 +7,11 @@ import {
 } from "react-router";
 import type { QueryClient } from "@tanstack/react-query";
 import { LoginPage, RequireAuth } from "@/features/auth";
-import { bookLoader, loadAdminPage } from "@/features/books";
+import {
+  bookLoader,
+  loadAdminPage,
+  NewReleasesPage,
+} from "@/features/books";
 import { LoansPage } from "@/features/loans";
 import { BookPage, CatalogPage } from "@/features/pagination";
 import { Spinner } from "@/shared/ui/Spinner";
@@ -27,6 +31,7 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
           children: [
             { index: true, element: <Navigate to="/catalogue" replace /> },
             { path: "catalogue", element: <CatalogPage /> },
+            { path: "nouveautes", element: <NewReleasesPage /> },
             { path: "login", element: <LoginPage /> },
             {
               path: "emprunts",

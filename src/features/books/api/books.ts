@@ -10,10 +10,13 @@ export const BookPageSchema = z.object({
   pages: z.number(),
 });
 
-export function fetchBooks({ q, genre, sort, page }: CatalogSearch) {
+export function fetchBooks(
+  { q, genre, sort, page }: CatalogSearch,
+  perPage = import.meta.env.VITE_PAGE_SIZE,
+) {
   const params = new URLSearchParams({
     _page: String(page),
-    _per_page: import.meta.env.VITE_PAGE_SIZE,
+    _per_page: perPage,
     _sort: sort,
   });
   if (q) params.set("title:contains", q);

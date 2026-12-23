@@ -6,7 +6,7 @@ import { server } from "./server";
 import { resetBooks } from "./handlers";
 
 beforeAll(() => {
-  server.listen({ onUnhandledRequest: "error" });
+  server.listen({ onUnhandledFrame: "error" });
   const interceptedFetch = globalThis.fetch.bind(globalThis);
   globalThis.fetch = (input, init) => {
     const requestUrl =
