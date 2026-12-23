@@ -17,6 +17,8 @@ import {
 type SearchChanges = Partial<Record<keyof CatalogSearch, string>>;
 type SearchOptions = { replace?: boolean };
 
+const bookPluralRules = new Intl.PluralRules("fr");
+
 export function CatalogPage() {
   const [params, setParams] = useSearchParams();
   const search = parseCatalogSearch(params);
@@ -71,7 +73,8 @@ export function CatalogPage() {
         {data !== undefined && !isError && (
           <>
             <p>
-              {data.items} {data.items === 1 ? "livre" : "livres"}
+              {data.items}{" "}
+              {bookPluralRules.select(data.items) === "one" ? "livre" : "livres"}
             </p>
             <div className={isPlaceholderData ? "opacity-50" : undefined}>
               <BookGrid books={data.data} />

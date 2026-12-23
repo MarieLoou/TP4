@@ -507,3 +507,7 @@ Le parcours Playwright se connecte comme Tom, emprunte Fondation, vérifie sa pr
 
 Un toast apparait à l'emprunt, le rendu et l'ajout
 
+* Q15.B5 *
+
+Le catalogue choisit le libellé avec `Intl.PluralRules("fr")`. `new Intl.PluralRules("fr").select(0)` vaut `"one"`, tandis que `new Intl.PluralRules("en").select(0)` vaut `"other"` : les catégories grammaticales dépendent de la langue.
+
