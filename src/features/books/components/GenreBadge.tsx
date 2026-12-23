@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { GENRE_LABELS, type Genre } from "../api/schemas";
 
 const GENRE_COLORS = {
@@ -17,7 +18,10 @@ type GenreBadgeProps = {
 export function GenreBadge({ genre }: GenreBadgeProps) {
   return (
     <span
-      className={`rounded-full px-2 py-0.5 text-xs font-medium ${GENRE_COLORS[genre]}`}
+      className={cn(
+        "rounded-full px-2 py-0.5 text-xs font-medium",
+        GENRE_COLORS[genre],
+      )}
     >
       {GENRE_LABELS[genre]}
     </span>

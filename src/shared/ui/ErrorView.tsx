@@ -1,4 +1,5 @@
 import { HttpError } from "@/shared/api/http";
+import { Button } from "@/shared/ui/button";
 
 type ErrorViewProps = {
   error: unknown;
@@ -19,9 +20,9 @@ export function ErrorView({ error, onRetry }: ErrorViewProps) {
   return (
     <div role="alert" className="grid gap-2">
       <p>{errorMessage(error)}</p>
-      <button type="button" onClick={onRetry}>
+      <Button type="button" variant="outline" onClick={onRetry}>
         Réessayer
-      </button>
+      </Button>
     </div>
   );
 }

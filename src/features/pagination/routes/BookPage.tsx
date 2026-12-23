@@ -8,6 +8,7 @@ import {
   useBorrowBook,
 } from "@/features/books";
 import { HttpError } from "@/shared/api/http";
+import { Button } from "@/shared/ui/button";
 import { formatDueIn } from "@/shared/lib/format";
 
 function borrowErrorMessage(error: unknown): string {
@@ -50,13 +51,13 @@ export function BookPage() {
       )}
       {!book.borrowedBy &&
         (user ? (
-          <button
+          <Button
             type="button"
             disabled={borrow.isPending}
             onClick={() => borrow.mutate({ id: book.id, userId: user.id })}
           >
             {borrow.isPending ? "Emprunt…" : "Emprunter"}
-          </button>
+          </Button>
         ) : (
           <Link to={`/login?redirect=${loginRedirect}`}>
             Se connecter pour emprunter

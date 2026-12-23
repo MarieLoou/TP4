@@ -426,3 +426,31 @@ Le serveur doit valider à nouveau car un client peut être modifié, contourner
 
 * Q12.3 *
 Les Actions React 19 conviennent à la connexion, un formulaire simple transmis en `FormData` avec un état d'action et un statut pending. React Hook Form est adapté au formulaire d'administration : il gère plusieurs champs, leur état et les erreurs par champ, et s'intègre à Zod avec `zodResolver`.
+
+## Etape 13
+
+### Experimentations
+* E13.1 *
+Radix rend le contenu dans un portail sous `document.body`, à l'écart de la page. Un portail déplace les nœuds DOM, pas leur arbre React : `BookForm` reste un descendant logique de `QueryClientProvider` et reçoit son contexte.
+
+* E13.2 *
+Tab fait circuler le focus dans la modale sans le laisser passer derrière. Échap ferme la modale et Radix rend le focus au bouton « Nouveau livre » qui l'a ouverte.
+
+* E13.3 *
+La fausse modale est coupée par `overflow-hidden` et contrainte par le contexte créé par `transform`. `createPortal` la place sous `document.body`, hors de ce parent : elle n'est plus rognée par lui et son positionnement fixe se rapporte à la fenêtre.
+
+* E13.4 *
+`cn("px-2 text-sm", "px-4")` supprime la classe Tailwind en conflit et garde `text-sm px-4`. La concaténation simple conserve `px-2` et `px-4` ; l'ordre de l'attribut ne décide pas de la cascade, et les règles CSS générées font gagner `px-4`.
+
+* E13.5 *
+Le document déclarait `lang="en"` alors que l'interface est en français. Je l'ai remplacé par `lang="fr"` pour que les technologies d'assistance utilisent la bonne langue.
+
+### Question
+* Q13.1 *
+L'avantage est de pouvoir adapter directement le composant et son style au projet. L'inconvénient est que l'équipe possède ce code et doit intégrer elle-même ses corrections et évolutions.
+
+* Q13.2 *
+Radix est headless : il fournit le comportement et l'accessibilité, mais l'application écrit le style et la présentation. MUI fournit des composants déjà stylés et cohérents, plus rapides à utiliser mais plus opinionnés.
+
+* Q13.3 *
+Le CSS-in-JS au runtime calcule et injecte des styles pendant l'exécution, ce qui ajoute du travail au navigateur et peut augmenter le coût de rendu. Tailwind génère ses styles à la compilation et les classes utilisées sont appliquées sans moteur CSS-in-JS à l'exécution.

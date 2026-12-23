@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Button } from "@/shared/ui/button";
 import { useThemeStore } from "./store";
 
 export function ThemeToggle() {
@@ -10,12 +11,13 @@ export function ThemeToggle() {
   }, [theme]);
 
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
       aria-pressed={theme === "dark"}
       onClick={toggle}
     >
       {theme === "dark" ? "Thème clair" : "Thème sombre"}
-    </button>
+    </Button>
   );
 }

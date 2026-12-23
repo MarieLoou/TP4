@@ -1,6 +1,8 @@
 import { Link } from "react-router";
+import { cn } from "cn";
 import { GenreBadge, type Book } from "@/features/books";
 import { daysUntil, formatDate, formatDueIn } from "@/shared/lib/format";
+import { Button } from "@/shared/ui/button";
 
 type LoanRowProps = {
   book: Book;
@@ -20,7 +22,7 @@ export function LoanRow({ book, onReturn, isReturning }: LoanRowProps) {
         </Link>
         <GenreBadge genre={book.genre} />
         {dueDate ? (
-          <p className={isOverdue ? "text-red-700" : undefined}>
+          <p className={cn(isOverdue && "text-red-700")}>
             {isOverdue ? "En retard : " : "À rendre "}
             {formatDueIn(dueDate)} ({formatDate(dueDate)})
           </p>
@@ -28,13 +30,13 @@ export function LoanRow({ book, onReturn, isReturning }: LoanRowProps) {
           <p role="alert">Date de retour indisponible.</p>
         )}
       </div>
-      <button
+      <Button
         type="button"
         disabled={isReturning}
         onClick={onReturn}
       >
         {isReturning ? "Retour…" : "Rendre"}
-      </button>
+      </Button>
     </li>
   );
 }

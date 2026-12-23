@@ -2,6 +2,7 @@ import { useId } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { HttpError } from "@/shared/api/http";
+import { Button } from "@/shared/ui/button";
 import { Field } from "@/shared/ui/Field";
 import { useCreateBook } from "../api/mutations";
 import {
@@ -95,9 +96,9 @@ export function BookForm({ onCreated }: BookFormProps) {
         )}
       </div>
       {errors.root?.message && <p role="alert">{errors.root.message}</p>}
-      <button type="submit" disabled={isSubmitting}>
+      <Button type="submit" disabled={isSubmitting}>
         {isSubmitting ? "Enregistrement…" : "Ajouter le livre"}
-      </button>
+      </Button>
     </form>
   );
 }

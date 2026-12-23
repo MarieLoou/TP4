@@ -2,6 +2,7 @@ import { useActionState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useFormStatus } from "react-dom";
 import { HttpError } from "@/shared/api/http";
+import { Button } from "@/shared/ui/button";
 import { Field } from "@/shared/ui/Field";
 import { login as authenticate } from "../api";
 import { useAuthStore } from "../store";
@@ -20,9 +21,9 @@ function SubmitButton() {
   const { pending } = useFormStatus();
 
   return (
-    <button type="submit" disabled={pending}>
+    <Button type="submit" disabled={pending}>
       {pending ? "Connexion…" : "Se connecter"}
-    </button>
+    </Button>
   );
 }
 

@@ -5,6 +5,7 @@ import { bookQueries } from "../api/queries";
 import { Availability } from "./Availability";
 import { GenreBadge } from "./GenreBadge";
 import { Link, useLocation } from "react-router";
+import { Button } from "@/shared/ui/button";
 
 type BookCardProps = {
   book: Book;
@@ -32,14 +33,14 @@ export function BookCard({ book }: BookCardProps) {
       >
         Voir la fiche
       </Link>
-      <button
+      <Button
         type="button"
         aria-expanded={showDetails}
         aria-controls={detailsId}
         onClick={() => setShowDetails((visible) => !visible)}
       >
         {showDetails ? "Moins d'infos" : "Plus d'infos"}
-      </button>
+      </Button>
       {showDetails && (
         <dl id={detailsId}>
           <dt>Année</dt>

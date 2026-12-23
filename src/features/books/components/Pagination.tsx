@@ -1,3 +1,5 @@
+import { Button } from "@/shared/ui/button";
+
 type PaginationProps = {
   page: number;
   pages: number;
@@ -12,23 +14,25 @@ export function Pagination({ page, pages, onPageChange }: PaginationProps) {
       aria-label="Pagination"
       className="flex items-center justify-center gap-4"
     >
-      <button
+      <Button
         type="button"
+        variant="outline"
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
       >
         Précédente
-      </button>
+      </Button>
       <span>
         Page {page} sur {pages}
       </span>
-      <button
+      <Button
         type="button"
+        variant="outline"
         disabled={page >= pages}
         onClick={() => onPageChange(page + 1)}
       >
         Suivante
-      </button>
+      </Button>
     </nav>
   );
 }

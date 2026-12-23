@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Link, NavLink, Outlet, useNavigation } from "react-router";
+import { cn } from "cn";
 import { useAuthStore, UserMenu } from "@/features/auth";
 import { LoanCount } from "@/features/loans";
 import { ThemeToggle } from "@/features/theme";
@@ -22,7 +23,10 @@ export function RootLayout() {
           <NavLink
             to="/catalogue"
             className={({ isActive }) =>
-              isActive ? "font-semibold text-blue-700" : "text-muted-foreground"
+              cn(
+                "transition-colors",
+                isActive ? "font-semibold text-blue-700" : "text-muted-foreground",
+              )
             }
           >
             Catalogue
@@ -31,7 +35,10 @@ export function RootLayout() {
             <NavLink
               to="/emprunts"
               className={({ isActive }) =>
-                isActive ? "font-semibold text-blue-700" : "text-muted-foreground"
+                cn(
+                  "transition-colors",
+                  isActive ? "font-semibold text-blue-700" : "text-muted-foreground",
+                )
               }
             >
               Mes emprunts <LoanCount userId={user.id} />
@@ -41,7 +48,10 @@ export function RootLayout() {
             <NavLink
               to="/admin"
               className={({ isActive }) =>
-                isActive ? "font-semibold text-blue-700" : "text-muted-foreground"
+                cn(
+                  "transition-colors",
+                  isActive ? "font-semibold text-blue-700" : "text-muted-foreground",
+                )
               }
             >
               Administration
