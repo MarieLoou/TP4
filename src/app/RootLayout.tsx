@@ -5,6 +5,7 @@ import { useAuthStore, UserMenu } from "@/features/auth";
 import { LoanCount } from "@/features/loans";
 import { ThemeToggle } from "@/features/theme";
 import { Spinner } from "@/shared/ui/Spinner";
+import { Toaster } from "@/shared/ui/sonner";
 
 export function RootLayout() {
   const navigation = useNavigation();
@@ -68,6 +69,7 @@ export function RootLayout() {
               Administration
             </NavLink>
           )}
+          <Toaster />
           <UserMenu />
           <ThemeToggle />
         </nav>

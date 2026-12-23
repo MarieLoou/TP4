@@ -10,6 +10,7 @@ import {
 import { HttpError } from "@/shared/api/http";
 import { Button } from "@/shared/ui/button";
 import { formatDueIn } from "@/shared/lib/format";
+import { toast } from "sonner";
 
 function borrowErrorMessage(error: unknown): string {
   if (error instanceof HttpError && error.status === 409) {
@@ -54,7 +55,15 @@ export function BookPage() {
           <Button
             type="button"
             disabled={borrow.isPending}
-            onClick={() => borrow.mutate({ id: book.id, userId: user.id })}
+            onClick={() => {
+              borrow.mutate({ id: book.id, userId: user.id });
+              if (borrow.isError === false) {
+                toast.success("Livre emprunté")
+              }
+              else {
+                toast.error("Erreur lors de l'emprunt du livre")
+              }
+            }}
           >
             {borrow.isPending ? "Emprunt…" : "Emprunter"}
           </Button>

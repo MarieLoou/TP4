@@ -12,6 +12,7 @@ import {
   type Book,
   type BookInput,
 } from "../api/schemas";
+import { toast } from "sonner";
 
 type BookFormProps = {
   onCreated: (book: Book) => void;
@@ -34,6 +35,7 @@ export function BookForm({ onCreated }: BookFormProps) {
   const onSubmit = async (input: BookInput) => {
     try {
       const book = await createBook.mutateAsync(input);
+      toast.success("Livre créé")
       onCreated(book);
     } catch (error) {
       if (error instanceof HttpError && error.code === "isbn_taken") {

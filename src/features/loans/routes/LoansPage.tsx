@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useCurrentUser } from "@/features/auth";
 import { bookQueries, useReturnBook } from "@/features/books";
 import { LoanRow } from "../components/LoanRow";
+import { toast } from "sonner"
 
 export function LoansPage() {
   const user = useCurrentUser();
@@ -19,7 +20,13 @@ export function LoansPage() {
             <LoanRow
               key={book.id}
               book={book}
-              onReturn={() => returnBook.mutate(book.id)}
+              onReturn={() => {
+                returnBook.mutate(book.id)
+
+                toast.success("Livre rendu",)
+              }
+
+              }
               isReturning={
                 returnBook.isPending && returnBook.variables === book.id
               }

@@ -502,3 +502,8 @@ La page « Nouveautés » utilise `useInfiniteQuery` pour charger les livres tri
 * Q15.B3 *
 
 Le parcours Playwright se connecte comme Tom, emprunte Fondation, vérifie sa présence dans « Mes emprunts », puis le rend. La configuration démarre l'API sur une copie temporaire de `db.seed.json` et Vite ; la base de développement n'est donc pas modifiée.
+
+* Q15.B4 * 
+
+Un toast apparait à l'emprunt, le rendu et l'ajout
+
