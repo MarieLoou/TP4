@@ -29,7 +29,7 @@ export function isValidIsbn13(isbn: string): boolean {
 
 export const BookInputSchema = z.object({
   isbn: z
-    .string()
+    .string("L'ISBN compte 13 chiffres")
     .trim()
     .length(13, "L'ISBN compte 13 chiffres")
     .regex(/^\d{13}$/, "L'ISBN compte 13 chiffres")

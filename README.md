@@ -454,3 +454,37 @@ Radix est headless : il fournit le comportement et l'accessibilité, mais l'appl
 
 * Q13.3 *
 Le CSS-in-JS au runtime calcule et injecte des styles pendant l'exécution, ce qui ajoute du travail au navigateur et peut augmenter le coût de rendu. Tailwind génère ses styles à la compilation et les classes utilisées sont appliquées sans moteur CSS-in-JS à l'exécution.
+
+## Etape 14
+
+### Experimentations
+* E14.1 *
+Le test de l'erreur 500 du catalogue peut dépasser son délai : sans `retry: false`, TanStack Query réessaie plusieurs fois avec des attentes croissantes avant d'afficher l'erreur. Un test doit échouer rapidement plutôt que subir les délais de production.
+
+* E14.2 *
+`getByRole` cherche immédiatement et lève une erreur si l'élément n'est pas encore rendu. `findByRole` attend son apparition de façon asynchrone, ce qui convient aux données chargées par requête.
+
+* E14.3 *
+Le test de filtre par genre qui vérifie aussi `?genre=sf` détecte le bug : l'URL change, mais avec une query key qui ignore les filtres la requête/résultat n'est pas correctement actualisé. Ce test vérifie un comportement observable important, pas seulement la présence de code.
+
+* E14.4 *
+MSW signale qu'une requête n'a aucun handler, avec une erreur du type « intercepted a request without a matching request handler ». `onUnhandledRequest: "error"` transforme les requêtes oubliées en erreurs explicites au lieu de les laisser passer silencieusement.
+
+* E14.5 *
+Avec le bug `toISOString`, le test de `toIsoDate` à 0 h 30 échoue en Europe/Paris car la conversion UTC renvoie la veille. En UTC, il passe par hasard. C'est pour cela que le test fixe le fuseau horaire plutôt que de dépendre de la machine.
+
+* E14.6 *
+Les handlers ajoutés par `server.use` pour le 500 restent actifs et peuvent faire échouer des tests suivants qui s'attendent à la réponse normale. `server.resetHandlers()` restaure les handlers initiaux après chaque test.
+
+### Question
+* Q14.1 *
+MSW intercepte les requêtes au niveau réseau : les tests couvrent ensemble la construction de l'URL, `fetch`, la lecture des réponses, la validation Zod et la logique des composants. Avec un mock de `books.ts`, ces comportements d'intégration et le contrat HTTP ne seraient plus testés.
+
+* Q14.2 *
+Les rôles et labels représentent l'interface accessible, comme le font les lecteurs d'écran. Les tests résistent donc mieux aux changements de classes et de structure interne et vérifient que les éléments sont correctement exposés.
+
+* Q14.3 *
+Un client neuf évite que le cache, les erreurs, les tentatives ou les données d'un test contaminent le suivant. Chaque test part d'un état déterministe.
+
+* Q14.4 *
+Les tests de format et de schémas sont unitaires. Les tests de routes, formulaires, mutations et interactions avec MSW sont des tests d'intégration. Playwright couvrirait encore le vrai navigateur, les styles/layouts, le focus et clavier de la modale, les routes réelles, les proxies et le parcours complet contre un serveur démarré.
