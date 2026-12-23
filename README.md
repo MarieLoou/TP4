@@ -498,3 +498,7 @@ La recherche est conservée dans un state local pendant la frappe. Le hook parta
 * Q15.B2 *
 
 La page « Nouveautés » utilise `useInfiniteQuery` pour charger les livres triés par année décroissante, huit à la fois. « Charger plus » récupère la page suivante et conserve les livres déjà affichés.
+
+* Q15.B3 *
+
+Le parcours Playwright se connecte comme Tom, emprunte Fondation, vérifie sa présence dans « Mes emprunts », puis le rend. La configuration démarre l'API sur une copie temporaire de `db.seed.json` et Vite ; la base de développement n'est donc pas modifiée.
