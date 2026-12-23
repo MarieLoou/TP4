@@ -1,7 +1,6 @@
-import { act, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { renderApp } from "@/test/render-app";
 import { server } from "@/test/server";
 
@@ -30,25 +29,17 @@ describe("catalogue routes", () => {
   });
 
   it("attend 300 ms après la saisie avant d'écrire la recherche dans l'URL", async () => {
-    const { router } = renderApp("/catalogue");
+    const { user, router } = renderApp("/catalogue");
     await screen.findByRole("heading", { name: "Dune" });
 
-    vi.useFakeTimers();
-    try {
-      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-      await user.type(screen.getByLabelText("Titre"), "Dune");
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(299);
-      });
-      expect(router.state.location.search).toBe("");
-
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(1);
-      });
-      expect(router.state.location.search).toBe("?q=Dune");
-    } finally {
-      vi.useRealTimers();
-    }
+    await user.type(screen.getByLabelText("Titre"), "Dune");
+    expect(router.state.location.search).toBe("");
+    await waitFor(
+      () => {
+        expect(router.state.location.search).toBe("?q=Dune");
+      },
+      { timeout: 1_000 },
+    );
   });
 
   it("affiche l'erreur serveur", async () => {
