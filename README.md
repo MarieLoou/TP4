@@ -488,3 +488,9 @@ Un client neuf évite que le cache, les erreurs, les tentatives ou les données 
 
 * Q14.4 *
 Les tests de format et de schémas sont unitaires. Les tests de routes, formulaires, mutations et interactions avec MSW sont des tests d'intégration. Playwright couvrirait encore le vrai navigateur, les styles/layouts, le focus et clavier de la modale, les routes réelles, les proxies et le parcours complet contre un serveur démarré.
+
+## Etape 15
+
+* Q15.B1 *
+
+La recherche est conservée dans un state local pendant la frappe. Après 300 ms sans saisie, elle est écrite dans l'URL avec `replace`, ce qui déclenche une seule requête pour la valeur finale au lieu d'une par caractère. Le champ reste réactif et les changements de filtre ou de navigation arrière synchronisent la valeur locale.

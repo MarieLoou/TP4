@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 import { bookQueries } from "../../books/api/queries";
@@ -20,25 +21,33 @@ export function CatalogPage() {
   const [params, setParams] = useSearchParams();
   const search = parseCatalogSearch(params);
 
-  function changeSearch(changes: SearchChanges, options: SearchOptions = {}) {
-    setParams(
-      (previous) => {
-        const next = new URLSearchParams(previous);
+  const changeSearch = useCallback(
+    (changes: SearchChanges, options: SearchOptions = {}) => {
+      setParams(
+        (previous) => {
+          const next = new URLSearchParams(previous);
 
-        for (const [key, value] of Object.entries(changes)) {
-          if (typeof value !== "string") continue;
-          if (value.trim() === "" || value === DEFAULT_PARAMS[key]) {
-            next.delete(key);
-          } else {
-            next.set(key, value);
+          for (const [key, value] of Object.entries(changes)) {
+            if (typeof value !== "string") continue;
+            if (value.trim() === "" || value === DEFAULT_PARAMS[key]) {
+              next.delete(key);
+            } else {
+              next.set(key, value);
+            }
           }
-        }
 
-        return next;
-      },
-      options,
-    );
-  }
+          return next;
+        },
+        options,
+      );
+    },
+    [setParams],
+  );
+  const changeFilter = useCallback(
+    (changes: SearchChanges, options?: SearchOptions) =>
+      changeSearch({ ...changes, page: "1" }, options),
+    [changeSearch],
+  );
 
   const { data, isPending, isError, error, refetch, isPlaceholderData } =
     useQuery(bookQueries.list(search));
@@ -48,9 +57,7 @@ export function CatalogPage() {
       <div className="grid gap-4">
         <CatalogFilters
           search={search}
-          onChange={(changes, options) =>
-            changeSearch({ ...changes, page: "1" }, options)
-          }
+          onChange={changeFilter}
         />
         {isPending && <Spinner />}
         {isError && (
